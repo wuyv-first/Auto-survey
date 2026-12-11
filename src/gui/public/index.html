@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>auto-survey · 通用问卷自动填写</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; background: #f5f6f8; color: #222; }
+  header { background: #2b6cb0; color: #fff; padding: 14px 24px; }
+  header h1 { margin: 0; font-size: 18px; }
+  header small { opacity: .85; }
+  .wrap { max-width: 980px; margin: 20px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .field { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: #555; font-weight: 600; }
+  input, select, textarea { padding: 8px 10px; border: 1px solid #cfd4da; border-radius: 6px; font-size: 14px; width: 100%; font-family: inherit; }
+  textarea { font-family: Consolas, "Courier New", monospace; font-size: 12.5px; resize: vertical; }
+  .checkbox { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+  button { padding: 9px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn-primary { background: #2b6cb0; color: #fff; }
+  .btn-primary:disabled { background: #a0aec0; cursor: not-allowed; }
+  .btn-ghost { background: #edf0f3; color: #333; }
+  .log { background: #1a202c; color: #e2e8f0; border-radius: 8px; padding: 12px 14px; height: 360px; overflow-y: auto; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.6; }
+  .log .err { color: #fc8181; }
+  .log .ok { color: #9ae6b4; }
+  .muted { color: #888; font-size: 12px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tabs button { background: #e2e8f0; color: #2d3748; }
+  .tabs button.active { background: #2b6cb0; color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>auto-survey · 通用问卷自动填写</h1>
+  <small>多平台自动识别 · 权重随机 / 配额精确补填 · 浏览器自动化</small>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2>问卷与运行</h2>
+    <div class="row">
+      <div class="field" style="flex:1 1 100%">
+        <label>问卷 URL</label>
+        <input id="url" placeholder="https://wj.qq.com/s2/xxxx/  或  https://www.wjx.cn/..." />
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="field">
+        <label>平台（默认自动识别）</label>
+        <select id="adapter"></select>
+      </div>
+      <div class="field" style="max-width:110px">
+        <label>提交份数</label>
+        <input id="count" type="number" min="1" value="10" />
+      </div>
+      <div class="field" style="max-width:160px">
+        <label>多选题题号（逗号分隔）</label>
+        <input id="multi" placeholder="如 12,14" />
+      </div>
+      <div class="field" style="max-width:130px">
+        <label>浏览器</label>
+        <select id="channel">
+          <option value="">内置 Chromium</option>
+          <option value="msedge">系统 Edge</option>
+          <option value="chrome">系统 Chrome</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="checkbox"><input type="checkbox" id="submit" checked /> 真实提交</label>
+      <label class="checkbox"><input type="checkbox" id="headless" /> 无头（不显示窗口）</label>
+      <label class="checkbox"><input type="checkbox" id="attachEdge" /> 连接已登录的 Edge</label>
+      <div style="margin-left:auto; display:flex; gap:8px;">
+        <button class="btn-ghost" id="clearLog">清空日志</button>
+        <button class="btn-primary" id="run">开始运行</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button id="tabRandom" class="active">随机权重模式</button>
+      <button id="tabQuota">配额精确补填模式</button>
+    </div>
+    <div id="panelRandom">
+      <h2>选项权重分布（dist）</h2>
+      <textarea id="dist" rows="10" spellcheck="false"></textarea>
+      <p class="muted">支持两种写法：① {"题号":{"选项A":权重,"选项B":权重}} 简写；② {"题号":[{"text":"选项","w":权重}]}。未配置的题目会自动从识别到的选项均匀随机。填空题：{"题号":{"type":"text","options":["池1","池2"]}} 或 {"type":"text","text":"固定值"} 或不填（自动用 AI 生成）。</p>
+    </div>
+    <div id="panelQuota" style="display:none">
+      <h2>目标票数 target（最终总量各选项票数）</h2>
+      <textarea id="target" rows="6" spellcheck="false"></textarea>
+      <h2 style="margin-top:10px">当前已有票数 current（从后台统计读取后填入）</h2>
+      <textarea id="current" rows="6" spellcheck="false"></textarea>
+      <p class="muted">将提交 count 份，使每题每选项总票数 = target - current，精确吻合目标分布。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>AI 填空配置（仅当问卷存在填空题时才会调用）</h2>
+    <div class="row">
+      <div class="field" style="flex:1 1 220px">
+        <label>API Key（OpenAI 兼容接口）</label>
+        <input id="aiKey" type="password" placeholder="sk-..." />
+      </div>
+      <div class="field" style="flex:1 1 220px">
+        <label>Base URL</label>
+        <input id="aiBase" placeholder="https://api.openai.com/v1" />
+      </div>
+      <div class="field" style="max-width:160px">
+        <label>模型</label>
+        <input id="aiModel" placeholder="gpt-4o-mini" />
+      </div>
+      <div class="field" style="max-width:90px">
+        <label>单次批数</label>
+        <input id="aiBatch" type="number" min="1" value="5" />
+      </div>
+    </div>
+    <p class="muted" style="margin-top:8px">问卷没有填空题时不会发起任何网络请求。填空题也可在 dist 中配置 <code>{"type":"text","options":[...]}</code> 固定池或 <code>{"type":"text","text":"..."}</code> 固定值，从而完全不调用 AI。</p>
+  </div>
+
+  <div class="card">
+    <h2>运行日志</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const logEl = $('log');
+const SAMPLE_DIST = `{
+  "1": [{"text":"男","w":0.439}, {"text":"女","w":0.561}],
+  "2": [{"text":"18岁以下","w":0.107}, {"text":"18—44岁","w":0.306}, {"text":"45—59岁","w":0.311}, {"text":"60岁及以上","w":0.276}]
+}`;
+$('dist').value = SAMPLE_DIST;
+
+let mode = 'random';
+$('tabRandom').onclick = () => { mode='random'; $('tabRandom').classList.add('active'); $('tabQuota').classList.remove('active'); $('panelRandom').style.display=''; $('panelQuota').style.display='none'; };
+$('tabQuota').onclick = () => { mode='quota'; $('tabQuota').classList.add('active'); $('tabRandom').classList.remove('active'); $('panelQuota').style.display=''; $('panelRandom').style.display='none'; };
+
+fetch('/platforms').then(r=>r.json()).then(list=>{
+  const sel = $('adapter');
+  sel.innerHTML = list.map(n=>`<option value="${n}">${n}</option>`).join('');
+});
+
+function appendLog(msg, cls){
+  const d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = msg;
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+const es = new EventSource('/events');
+es.onmessage = (e) => {
+  const data = JSON.parse(e.data);
+  if (data.type === 'log') {
+    const m = data.msg;
+    const cls = /✔|成功|完成/.test(m) ? 'ok' : (/✘|失败|出错|错误/.test(m) ? 'err' : '');
+    appendLog(m, cls);
+  } else if (data.type === 'done') {
+    appendLog('—— 任务结束 ——', 'ok');
+    $('run').disabled = false; $('run').textContent = '开始运行';
+  } else if (data.type === 'error') {
+    appendLog('任务异常结束', 'err');
+    $('run').disabled = false; $('run').textContent = '开始运行';
+  }
+};
+
+$('clearLog').onclick = () => logEl.innerHTML = '';
+
+$('run').onclick = async () => {
+  const url = $('url').value.trim();
+  if (!url) { alert('请填写问卷 URL'); return; }
+  const cfg = {
+    url,
+    count: Number($('count').value) || 1,
+    mode,
+    multi: $('multi').value.split(',').map(s=>s.trim()).filter(Boolean).map(Number),
+    adapter: $('adapter').value,
+    submit: $('submit').checked,
+  };
+  cfg.ai = {};
+  const aiKey = $('aiKey').value.trim(); if (aiKey) cfg.ai.apiKey = aiKey;
+  const aiBase = $('aiBase').value.trim(); if (aiBase) cfg.ai.baseURL = aiBase;
+  const aiModel = $('aiModel').value.trim(); if (aiModel) cfg.ai.model = aiModel;
+  const aiBatch = Number($('aiBatch').value); if (aiBatch) cfg.ai.batchSize = aiBatch;
+  if (mode === 'random') {
+    try { cfg.dist = JSON.parse($('dist').value); } catch(e){ alert('dist JSON 格式错误: ' + e.message); return; }
+  } else {
+    try {
+      cfg.quota = { target: JSON.parse($('target').value), current: JSON.parse($('current').value || '{}') };
+    } catch(e){ alert('target/current JSON 格式错误: ' + e.message); return; }
+  }
+  const opts = {
+    headless: $('headless').checked,
+    attachEdge: $('attachEdge').checked,
+    channel: $('channel').value || undefined,
+  };
+  appendLog(`▶ 启动任务：${cfg.count} 份，模式 ${cfg.mode}，平台 ${cfg.adapter}`);
+  $('run').disabled = true; $('run').textContent = '运行中...';
+  const res = await fetch('/run', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({cfg, opts}) });
+  if (!res.ok) {
+    const j = await res.json().catch(()=>({}));
+    appendLog('启动失败: ' + (j.error || res.status), 'err');
+    $('run').disabled = false; $('run').textContent = '开始运行';
+  }
+};
+</script>
+</body>
+</html>

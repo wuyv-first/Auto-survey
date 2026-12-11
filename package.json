@@ -1,0 +1,44 @@
+{
+  "name": "auto-survey",
+  "version": "1.0.0",
+  "description": "通用问卷自动填写工具：多平台自动识别、按权重/配额生成答案、浏览器自动化填写提交，支持 GUI / CLI，可打包为 exe。",
+  "main": "src/cli.js",
+  "bin": {
+    "auto-survey": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/gui.js",
+    "gui": "node src/gui.js",
+    "cli": "node src/cli.js",
+    "install:browser": "npx playwright install chromium",
+    "build": "node scripts/build.js"
+  },
+  "keywords": [
+    "survey",
+    "questionnaire",
+    "automation",
+    "playwright",
+    "wj.qq.com",
+    "wenjuanxing"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.45.0"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  },
+  "pkg": {
+    "scripts": [
+      "src/**/*.js"
+    ],
+    "assets": [
+      "src/gui/public/**/*"
+    ],
+    "targets": [
+      "node18-win-x64"
+    ],
+    "outputPath": "dist"
+  }
+}

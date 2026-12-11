@@ -1,0 +1,17 @@
+﻿node_modules/
+dist/
+*.log
+.DS_Store
+.playwright-cli/
+configs/local.json
+progress.json
+
+# 开发期临时诊断 / 补丁脚本（不入库）
+diag*.js
+patch*.js
+dump-*
+debug-*
+dryrun-*
+diagnose.js
+test-scan.js
+test-run*.json
