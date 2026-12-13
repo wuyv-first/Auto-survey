@@ -9,15 +9,18 @@ description: "Auto-fills and batch-submits online surveys (Tencent 腾讯问卷 
 
 ## 项目位置
 
-- 本机项目路径：`D:\问卷\auto-survey`
-- 若该路径不存在（例如在其它机器上），先获取项目：
-  ```bash
-  git clone https://github.com/<owner>/auto-survey.git
-  cd auto-survey
-  npm install
-  ```
+项目代码即 `package.json` 所在目录（仓库的 `auto-survey` 子目录）。使用时按以下顺序确定项目路径 `<项目路径>`：
+
+1. **优先用当前工作区**：若当前打开的工作区或其父目录里存在 `package.json`（且含 `auto-survey` 相关文件 / `scripts/setup.js`），直接用它。
+2. 否则让用户提供本地项目路径，或先获取项目：
+   ```bash
+   git clone https://github.com/wuyv-first/Auto-survey.git
+   cd Auto-survey
+   npm run setup
+   ```
 - 代码入口：`src/cli.js`（命令行）、`src/gui.js`（图形界面 `npm start`）。
 - 详细文档见项目内 `README.md`；示例配置见 `configs/example.json`。
+- 下文所有 `<项目路径>` 均指 `package.json` 所在目录。
 
 ## 何时触发
 
