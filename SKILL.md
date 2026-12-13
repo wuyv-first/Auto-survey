@@ -9,7 +9,7 @@ description: "Auto-fills and batch-submits online surveys (Tencent 腾讯问卷 
 
 ## 项目位置
 
-- 本机项目路径：`c:\Users\duyon\Desktop\问卷\auto-survey`
+- 本机项目路径：`D:\问卷\auto-survey`
 - 若该路径不存在（例如在其它机器上），先获取项目：
   ```bash
   git clone https://github.com/<owner>/auto-survey.git
