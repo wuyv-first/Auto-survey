@@ -1,4 +1,4 @@
-﻿---
+---
 name: auto-survey
 description: "Auto-fills and batch-submits online surveys (Tencent 腾讯问卷 / 问卷星 / 金数据 / generic) via browser automation, with weighted-random or exact-quota answer generation to match a target distribution. Invoke when the user asks to auto-fill, submit, or batch-fill a questionnaire, or to make a survey's option percentages match a document."
 ---
@@ -30,13 +30,15 @@ description: "Auto-fills and batch-submits online surveys (Tencent 腾讯问卷 
 ## 前置检查（每次调用先做）
 
 1. 确认项目存在：`<项目路径>/package.json`。
-2. 确认依赖已安装：`<项目路径>/node_modules/playwright` 存在；若无则先运行：
+2. 一键准备环境（首次或换机器时跑一次即可，装完无需再跑）：
    ```bash
    cd <项目路径>
-   npm install
+   npm run setup
    ```
-   浏览器默认使用系统 Microsoft Edge（channel `msedge`），**无需** `npx playwright install chromium`。只有在没有 Edge/Chrome 的机器上才需要安装 playwright 浏览器。
-3. 确认已安装 Node.js ≥ 16（`node -v`）。
+   它会自动完成：检查 Node ≥ 16 → 用 `npm ci` 按 `package-lock.json` 精确安装依赖（版本与作者完全一致，不漂移）→ 检测浏览器，没有 Edge/Chrome 就自动装 playwright chromium。
+   - 若机器上连 Node 都没装（Windows）：让用户双击 `scripts\setup.bat`，它会用 winget 自动安装 Node LTS 后继续；macOS/Linux 用 `bash scripts/setup.sh`。
+   - 只体检、不安装：`npm run setup:check`。
+3. 程序启动时会自动选用「系统 Edge → Chrome → playwright 自带 chromium」，无需手动指定浏览器。
 
 ## 标准流程
 

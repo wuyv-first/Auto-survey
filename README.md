@@ -1,4 +1,4 @@
-﻿# auto-survey · 通用问卷自动填写工具
+# auto-survey · 通用问卷自动填写工具
 
 多平台问卷自动识别 + 浏览器自动化填写提交。支持**随机权重**和**配额精确补填**两种答案生成模式，可让最终提交的统计分布精确吻合目标文档。提供 **GUI（双击即用）** 和 **CLI** 两种使用方式，可打包为 `.exe`。
 
@@ -6,10 +6,27 @@
 
 ---
 
+## 🚀 一键安装（推荐，自动装好一切软件）
+
+下载后**先跑这一步**，它会自动完成：检查/安装 Node.js → 按 lockfile 精确安装依赖（版本不漂移）→ 检测浏览器，没有 Edge/Chrome 就自动装 playwright chromium。
+
+- **Windows**：双击 `scripts\setup.bat`（没装 Node 也能跑，会用 winget 自动装 Node LTS）
+- **macOS / Linux**：`bash scripts/setup.sh`
+- 已装好 Node 时直接：`npm run setup`
+
+装完提示「全部就绪」即可。以后不需要再装。随时体检环境：`npm run setup:check`。
+
+> 别人克隆仓库后只要跑一次 `npm run setup`，依赖版本就和你完全一致（靠 `package-lock.json` 锁定 + `npm ci`），不会出现「我这能跑你那不能跑」的版本问题。
+
+---
+
 ## 一分钟快速开始（零配置也能跑）
 
+> 已按上面跑过 `npm run setup`？跳过安装，直接运行下面任一种方式。
+
 ```bash
-npm install
+# 首次或换机器后：一键装好 Node + 依赖 + 浏览器
+npm run setup
 ```
 
 然后任选一种方式运行：

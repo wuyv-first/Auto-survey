@@ -6,7 +6,12 @@
   "bin": {
     "auto-survey": "src/cli.js"
   },
+  "engines": {
+    "node": ">=16"
+  },
   "scripts": {
+    "setup": "node scripts/setup.js",
+    "setup:check": "node scripts/setup.js --check",
     "start": "node src/gui.js",
     "gui": "node src/gui.js",
     "cli": "node src/cli.js",
