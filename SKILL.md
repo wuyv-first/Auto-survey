@@ -134,7 +134,7 @@ node src/cli.js --url <问卷URL> --count 100
 --mode random|quota    模式（默认 random）
 --multi "12,14"        多选题题号（通常省略，自动识别）
 --adapter wjqq|wenjuanxing|jinshuju|auto   平台（默认 auto 自动识别）
---submit / --no-submit 是否真实提交（默认提交）
+--submit / --no-submit 是否真实提交（默认不提交/演练，需 --submit 才真实提交）
 --headless             无头模式
 --channel msedge|chrome  系统浏览器（默认 msedge）
 --attach-edge          连接已开启远程调试的系统 Edge（用于需登录的统计后台）

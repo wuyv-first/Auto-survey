@@ -39,7 +39,7 @@ async function main() {
   --dist-file <path>    权重分布 JSON（random 模式）
   --multi "12,14"       多选题题号，逗号分隔
   --adapter <name>      平台适配器：${listPlatforms().join(' / ')} / auto (默认 auto)
-  --submit / --no-submit  是否真实提交 (默认提交)
+  --submit / --no-submit  是否真实提交 (默认不提交/演练，需 --submit 才真实提交)
   --headless            无头模式（不显示浏览器窗口）
   --channel <name>      使用系统浏览器：msedge / chrome
   --cdp <url>           连接已打开的浏览器（用于已登录场景），如 http://localhost:9222
@@ -66,7 +66,7 @@ async function main() {
       mode: args.mode || 'random',
       multi: args.multi ? args.multi.split(',').map(Number) : [],
       adapter: args.adapter || 'auto',
-      submit: !args['no-submit'],
+      submit: !!args.submit,
     };
     if (args['dist-file']) cfg.dist = loadConfig(args['dist-file']).dist || JSON.parse(require('fs').readFileSync(args['dist-file'], 'utf8'));
   }

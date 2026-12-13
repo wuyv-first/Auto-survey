@@ -129,7 +129,7 @@ function loadConfig(input) {
     throw new Error('需要配置文件路径或配置对象');
   }
   cfg.mode = cfg.mode || 'random';
-  cfg.submit = cfg.submit !== false;
+  cfg.submit = cfg.submit === true;
   cfg.adapter = cfg.adapter || 'auto';
   cfg.multi = (cfg.multi || []).map(Number);
   cfg.ai = cfg.ai || {};

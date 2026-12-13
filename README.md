@@ -85,7 +85,7 @@ node src/cli.js --url https://wj.qq.com/s2/你的问卷ID/ --count 10
 |------|---------|--------|------|
 | `url` | ✅ 必填 | — | 问卷地址，支持腾讯问卷 / 问卷星 / 金数据，其它平台走通用识别 |
 | `count` | ✅ 必填 | `1` | 提交份数 |
-| `submit` | 建议 | `true` | `false` = 演练模式（填完不点提交，不产生数据），强烈建议第一次跑设 `false` |
+| `submit` | 建议 | `false` | `true` = 真实提交；`false`（默认）= 演练模式（填完不点提交，不产生数据）。**默认不提交，演练确认后再改 true** |
 | `mode` | 可选 | `random` | `random` 按权重随机；`quota` 配额精确补填 |
 | `multi` | 可选 | 自动识别 | 多选题题号数组。扫描时已能自动识别 checkbox，**一般不用填**；只有自动识别错误时才手动指定 |
 | `dist` | 可选 | 均匀随机 | 选择题分布 + 填空题固定值。未列出的题会从扫描到的选项里均匀随机 |
@@ -203,7 +203,7 @@ node src/cli.js --config my-survey.json
 
 ## 第一次使用的推荐流程
 
-1. **先演练（不提交）**：配置里设 `"submit": false`，跑 1 份：
+1. **先演练（不提交）**：默认就是演练（不产生数据），直接跑 1 份：
    ```bash
    node src/cli.js --config my-survey.json --count 1
    ```
@@ -249,7 +249,7 @@ node src/cli.js --url <问卷URL> --count <份数>
   --mode <random|quota>  答案模式（默认 random）
   --multi "12,14"        多选题题号（逗号分隔，通常可省略）
   --adapter <name>       平台：wjqq / wenjuanxing / jinshuju / auto（默认 auto）
-  --submit / --no-submit 是否真实提交（默认提交）
+  --submit / --no-submit 是否真实提交（默认不提交/演练，需 `--submit` 才真实提交）
   --headless             无头模式（不显示浏览器窗口，服务器上用）
   --channel <name>       系统浏览器：msedge（默认）/ chrome
   --cdp <url>            连接已打开的浏览器，如 http://localhost:9222
